@@ -3,6 +3,8 @@
 // on peut donc les tester directement (tests unitaires).
 const fraisParVille = require("./data/delivery");
 
+const SEUIL_LIVRAISON_GRATUITE = 1000;
+
 const PROMOS = { RAMADAN20: 0.2, BIENVENUE10: 0.1 };
 
 // Une quantitÃ© est valide si c'est un entier entre 1 et le stock disponible
@@ -37,7 +39,7 @@ function fraisLivraison(montant, ville) {
   if (frais === undefined) {
     throw new Error("Ville non desservie");
   }
-  return montant >= 1000 ? 0 : frais;
+  return montant >= SEUIL_LIVRAISON_GRATUITE ? 0 : frais;
 }
 
 // Total Ã  payer : sous-total, moins les remises, plus la livraison
@@ -47,4 +49,5 @@ function calculerTotal(lignes, { codes = [], ville } = {}) {
 }
 
 module.exports = { verifierQuantite, sousTotal, appliquerPromos, fraisLivraison, calculerTotal };
+
 
