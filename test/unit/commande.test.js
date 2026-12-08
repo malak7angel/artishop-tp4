@@ -1,11 +1,33 @@
-const { expect } = require("chai");
+﻿const { expect } = require("chai");
 const sinon = require("sinon");
 const { passerCommande } = require("../../src/commande");
 
-// Activité 4, étape 3 : deux tests de passerCommande avec un stub Sinon
-//   1. paiement accepté → statut "PAYEE", débit du bon montant
-//   2. paiement refusé  → statut "REFUSEE"
-// Signature : passerCommande(lignes, { ville, codes }, paiement)
 describe("Commande – paiement simulé (stub)", () => {
-  // À vous !
+  afterEach(() => {
+    sinon.restore();
+  });
+
+  it("valide la commande (PAYEE) et débite 535 MAD si le paiement est accepté", async () => {
+    const lignes = [{ price: 250, quantity: 2 }];
+    const paiement = {
+      debiter: sinon.stub().resolves({ ok: true, id: "TX-1" })
+    };
+
+    const cmd = await passerCommande(lignes, { ville: "Rabat", codes: [] }, paiement);
+
+    expect(paiement.debiter.calledOnceWith(535)).to.be.true;
+    expect(cmd.statut).to.equal("PAYEE");
+  });
+
+  it("marque la commande REFUSEE si le paiement est refusé", async () => {
+    const lignes = [{ price: 250, quantity: 2 }];
+    const paiement = {
+      debiter: sinon.stub().resolves({ ok: false })
+    };
+
+    const cmd = await passerCommande(lignes, { ville: "Rabat", codes: [] }, paiement);
+
+    expect(paiement.debiter.calledOnceWith(535)).to.be.true;
+    expect(cmd.statut).to.equal("REFUSEE");
+  });
 });
