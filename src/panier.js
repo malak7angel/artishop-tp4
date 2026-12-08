@@ -1,14 +1,14 @@
-// Règles métier du panier ArtiShop (prix en MAD)
-// Fonctions « pures » : elles ne dépendent ni d'Express ni du réseau,
+﻿// RÃ¨gles mÃ©tier du panier ArtiShop (prix en MAD)
+// Fonctions Â« pures Â» : elles ne dÃ©pendent ni d'Express ni du rÃ©seau,
 // on peut donc les tester directement (tests unitaires).
 const fraisParVille = require("./data/delivery");
 
 const PROMOS = { RAMADAN20: 0.2, BIENVENUE10: 0.1 };
 
-// Une quantité est valide si c'est un entier entre 1 et le stock disponible
+// Une quantitÃ© est valide si c'est un entier entre 1 et le stock disponible
 function verifierQuantite(quantite, stock) {
   if (!Number.isInteger(quantite) || quantite < 1) {
-    throw new RangeError("La quantité doit être un entier positif");
+    throw new RangeError("La quantitÃ© doit Ãªtre un entier positif");
   }
   if (quantite > stock) {
     throw new RangeError("Stock insuffisant");
@@ -22,7 +22,7 @@ function sousTotal(lignes) {
 
 // Applique les codes promo saisis par le client.
 function appliquerPromos(montant, codes = []) {
-  const uniques = codes;
+  const uniques = [...new Set(codes)];
   return uniques.reduce((m, code) => {
     if (!(code in PROMOS)) {
       throw new Error(`Code promo inconnu : ${code}`);
@@ -31,7 +31,7 @@ function appliquerPromos(montant, codes = []) {
   }, montant);
 }
 
-// Frais de livraison selon la ville, offerts à partir du seuil
+// Frais de livraison selon la ville, offerts Ã  partir du seuil
 function fraisLivraison(montant, ville) {
   const frais = fraisParVille[ville];
   if (frais === undefined) {
@@ -40,10 +40,11 @@ function fraisLivraison(montant, ville) {
   return montant >= 1000 ? 0 : frais;
 }
 
-// Total à payer : sous-total, moins les remises, plus la livraison
+// Total Ã  payer : sous-total, moins les remises, plus la livraison
 function calculerTotal(lignes, { codes = [], ville } = {}) {
   const apresRemise = appliquerPromos(sousTotal(lignes), codes);
   return Math.round((apresRemise + fraisLivraison(apresRemise, ville)) * 100) / 100;
 }
 
 module.exports = { verifierQuantite, sousTotal, appliquerPromos, fraisLivraison, calculerTotal };
+
